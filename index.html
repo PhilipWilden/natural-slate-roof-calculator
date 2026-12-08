@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Natural Slate Roofing Calculator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- jsPDF CDN for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- html2canvas CDN for converting HTML to image for PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- jspdf-autotable CDN for creating tables in PDF -->
+    <script src="https://unpkg.com/jspdf-autotable@3.5.20/dist/jspdf.plugin.autotable.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .input-group label {
+            flex-grow: 1;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 min-h-screen p-4 flex items-center justify-center">
+
+    <div class="container mx-auto p-8 bg-white rounded-xl shadow-2xl max-w-4xl">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-gray-800 leading-tight mb-2">
+                Natural Slate Roofing Calculator
+            </h1>
+            <p class="text-sm text-gray-400">Imperial & Metric Natural Slate Estimator</p>
+            <p class="text-gray-500 text-lg">Input your dimensions and get an instant material estimate.</p>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Left Panel: Inputs -->
+            <div class="space-y-6">
+                <!-- Optional Project & Customer Details Section -->
+                <section class="bg-gray-50 p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h2 class="text-2xl font-bold text-gray-700 mb-2">Project & Customer Details</h2>
+                    <p class="text-sm text-gray-500 mb-4">All fields in this section are optional.</p>
+                    
+                    <div class="space-y-3">
+                        <h3 class="font-semibold text-gray-600 text-sm uppercase tracking-wide">Project Information</h3>
+                        <div>
+                            <label for="projName" class="block text-xs font-medium text-gray-700">Project Reference Name</label>
+                            <input type="text" id="projName" class="w-full border border-gray-300 rounded-md shadow-sm px-2 py-1 text-sm focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. Oakridge Cottage Extension">
+                        </div>
+                        <div>
+                            <label for="projStreet" class="block text-xs font-medium text-gray-700">Street Address</label>
+                            <input type="text" id="projStreet" class="w-full border border-gray-300 rounded-md shadow-sm px-2 py-1 text-sm focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. 12 High Street">
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label for="projTown" class="block text-xs font-medium text-gray-700">Town</label>
+                                <input type="text" id="projTown" class="w-full border border-gray-300 rounded-md shadow-sm px-2 py-1 text-sm focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="projCounty" class="block text-xs font-medium text-gray-700">County</label>
+                                <input type="text" id="projCounty" class="w-full border border-gray-300 rounded-md shadow-sm px-2 py-1 text-sm focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="projPostcode" class="block text-xs font-medium text-gray-700">Postcode</label>
+                                <input type="text" id="projPostcode" class="w-full border border-gray-300 rounded-md shadow-sm px-2 py-1 text-sm focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <hr class="my-4 border-gray-200">
+
+                        <h3 class="font-semibold text-gray-600 text-sm uppercase tracking-wide">Customer Details</h3>
+                        <div>
+                            <label for="custName" class="block text-xs font-medium text-gray-700">Customer Name</label>
+                            <input type="text" id="custName" class="w-full border border-gray-300 rounded-md shadow-sm px-2 py-1 text-sm focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="custAddress" class="block text-xs font-medium text-gray-700">Customer Address</label>
+                            <input type="text" id="custAddress" class="w-full border border-gray-300 rounded-md shadow-sm px-2 py-1 text-sm focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label for="custEmail" class="block text-xs font-medium text-gray-700">Email Address</label>
+                                <input type="email" id="custEmail" class="w-full border border-gray-300 rounded-md shadow-sm px-2 py-1 text-sm focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="custPhone" class="block text-xs font-medium text-gray-700">Tel / Mobile Number</label>
+                                <input type="tel" id="custPhone" class="w-full border border-gray-300 rounded-md shadow-sm px-2 py-1 text-sm focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <div id="emailOptContainer" class="hidden mt-3 p-3 bg-blue-50 border border-blue-200 rounded-md">
+                            <label class="block text-xs font-semibold text-blue-900 mb-1">Send a copy of report email to Customer?</label>
+                            <div class="flex items-center space-x-4">
+                                <label class="inline-flex items-center text-xs text-gray-700">
+                                    <input type="radio" name="sendToCust" value="yes" class="form-radio text-blue-600" checked>
+                                    <span class="ml-1 font-medium">Yes</span>
+                                </label>
+                                <label class="inline-flex items-center text-xs text-gray-700">
+                                    <input type="radio" name="sendToCust" value="no" class="form-radio text-blue-600">
+                                    <span class="ml-1 font-medium">No</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Roof Dimensions Input Section -->
+                <section class="bg-gray-50 p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h2 class="text-2xl font-bold text-gray-700 mb-4">Roof Dimensions</h2>
+                    <p class="text-sm text-gray-500 mb-6">Enter the measurements from your roof plan.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Roof Pitch Input -->
+                        <div class="input-group col-span-2 bg-blue-50 p-2 rounded-md border border-blue-200">
+                            <label for="roofPitch" class="block text-sm font-bold text-blue-900">Roof Pitch</label>
+                            <input type="number" id="roofPitch" class="w-24 border border-blue-300 rounded-md shadow-sm text-right px-2 py-1 focus:ring-blue-500 focus:border-blue-500 font-bold" value="30" min="10" max="90" step="0.5">
+                            <span class="ml-2 text-blue-900 font-bold">deg (°)</span>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="mainArea" class="block text-sm font-medium text-gray-700">Main Area</label>
+                            <input type="number" id="mainArea" class="w-24 border border-gray-300 rounded-md shadow-sm text-right px-2 py-1 focus:ring-blue-500 focus:border-blue-500" value="0" min="0" step="0.1">
+                            <span class="ml-2 text-gray-500">m²</span>
+                        </div>
+                        <div class="input-group">
+                            <label for="ridge" class="block text-sm font-medium text-gray-700">Ridge</label>
+                            <input type="number" id="ridge" class="w-24 border border-gray-300 rounded-md shadow-sm text-right px-2 py-1" value="0" min="0" step="0.1">
+                            <span class="ml-2 text-gray-500">m</span>
+                        </div>
+                        <div class="input-group">
+                            <label for="valley" class="block text-sm font-medium text-gray-700">Valley</label>
+                            <input type="number" id="valley" class="w-24 border border-gray-300 rounded-md shadow-sm text-right px-2 py-1" value="0" min="0" step="0.1">
+                            <span class="ml-2 text-gray-500">m</span>
+                        </div>
+                        <div class="input-group">
+                            <label for="eave" class="block text-sm font-medium text-gray-700">Eave</label>
+                            <input type="number" id="eave" class="w-24 border border-gray-300 rounded-md shadow-sm text-right px-2 py-1" value="0" min="0" step="0.1">
+                            <span class="ml-2 text-gray-500">m</span>
+                        </div>
+                        <div class="input-group">
+                            <label for="sideAbutment" class="block text-sm font-medium text-gray-700">Side Abutment</label>
+                            <input type="number" id="sideAbutment" class="w-24 border border-gray-300 rounded-md shadow-sm text-right px-2 py-1" value="0" min="0" step="0.1">
+                            <span class="ml-2 text-gray-500">m</span>
+                        </div>
+                        <div class="input-group">
+                            <label for="verge" class="block text-sm font-medium text-gray-700">Verge</label>
+                            <input type="number" id="verge" class="w-24 border border-gray-300 rounded-md shadow-sm text-right px-2 py-1" value="0" min="0" step="0.1">
+                            <span class="ml-2 text-gray-500">m</span>
+                        </div>
+                        <div class="input-group">
+                            <label for="hip" class="block text-sm font-medium text-gray-700">Hip</label>
+                            <input type="number" id="hip" class="w-24 border border-gray-300 rounded-md shadow-sm text-right px-2 py-1" value="0" min="0" step="0.1">
+                            <span class="ml-2 text-gray-500">m</span>
+                        </div>
+                        <div class="input-group">
+                            <label for="topAbutment" class="block text-sm font-medium text-gray-700">Top Abutment</label>
+                            <input type="number" id="topAbutment" class="w-24 border border-gray-300 rounded-md shadow-sm text-right px-2 py-1" value="0" min="0" step="0.1">
+                            <span class="ml-2 text-gray-500">m</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slate Dimensions Input Section -->
+                <section class="bg-gray-50 p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h2 class="text-2xl font-bold text-gray-700 mb-4">Natural Slates</h2>
+                    <p class="text-sm text-gray-500 mb-6">Select any Metric or Imperial slate size and exposure / headlap mode.</p>
+                    <div class="space-y-4">
+                        <!-- Slate Size Dropdown -->
+                        <div>
+                            <label for="slateSize" class="block text-sm font-medium text-gray-700 mb-1">Slate Size (Metric & Imperial)</label>
+                            <select id="slateSize" class="w-full border border-gray-300 rounded-md shadow-sm px-2 py-2 text-sm focus:ring-blue-500 focus:border-blue-500 bg-white">
+                                <option value="" selected disabled>-- Select Natural Slate Size --</option>
+                                
+                                <optgroup label="Metric Natural Slate Sizes (mm)">
+                                    <option value="600x350" data-system="Metric" data-label="600 x 350 mm">600 x 350 mm</option>
+                                    <option value="600x300" data-system="Metric" data-label="600 x 300 mm">600 x 300 mm</option>
+                                    <option value="550x300" data-system="Metric" data-label="550 x 300 mm">550 x 300 mm</option>
+                                    <option value="500x350" data-system="Metric" data-label="500 x 350 mm">500 x 350 mm</option>
+                                    <option value="500x300" data-system="Metric" data-label="500 x 300 mm">500 x 300 mm</option>
+                                    <option value="500x250" data-system="Metric" data-label="500 x 250 mm">500 x 250 mm</option>
+                                    <option value="455x250" data-system="Metric" data-label="455 x 250 mm">455 x 250 mm</option>
+                                    <option value="450x300" data-system="Metric" data-label="450 x 300 mm">450 x 300 mm</option>
+                                    <option value="450x250" data-system="Metric" data-label="450 x 250 mm">450 x 250 mm</option>
+                                    <option value="450x225" data-system="Metric" data-label="450 x 225 mm">450 x 225 mm</option>
+                                    <option value="400x300" data-system="Metric" data-label="400 x 300 mm">400 x 300 mm</option>
+                                    <option value="400x250" data-system="Metric" data-label="400 x 250 mm">400 x 250 mm</option>
+                                    <option value="400x200" data-system="Metric" data-label="400 x 200 mm">400 x 200 mm</option>
+                                    <option value="350x300" data-system="Metric" data-label="350 x 300 mm">350 x 300 mm</option>
+                                    <option value="350x250" data-system="Metric" data-label="350 x 250 mm">350 x 250 mm</option>
+                                    <option value="350x200" data-system="Metric" data-label="350 x 200 mm">350 x 200 mm</option>
+                                    <option value="300x250" data-system="Metric" data-label="300 x 250 mm">300 x 250 mm</option>
+                                    <option value="300x200" data-system="Metric" data-label="300 x 200 mm">300 x 200 mm</option>
+                                    <option value="270x180" data-system="Metric" data-label="270 x 180 mm">270 x 180 mm</option>
+                                    <option value="250x150" data-system="Metric" data-label="250 x 150 mm">250 x 150 mm</option>
+                                </optgroup>
+
+                                <optgroup label="Imperial Natural Slate Sizes (Inches / mm eq.)">
+                                    <option value="610x356" data-system="Imperial" data-label='24" x 14" (610 x 356 mm)'>24" x 14" (610 x 356 mm)</option>
+                                    <option value="610x305" data-system="Imperial" data-label='24" x 12" (610 x 305 mm)'>24" x 12" (610 x 305 mm)</option>
+                                    <option value="559x305" data-system="Imperial" data-label='22" x 12" (559 x 305 mm)'>22" x 12" (559 x 305 mm)</option>
+                                    <option value="559x279" data-system="Imperial" data-label='22" x 11" (559 x 279 mm)'>22" x 11" (559 x 279 mm)</option>
+                                    <option value="508x305" data-system="Imperial" data-label='20" x 12" (508 x 305 mm)'>20" x 12" (508 x 305 mm)</option>
+                                    <option value="508x254" data-system="Imperial" data-label='20" x 10" (508 x 254 mm)'>20" x 10" (508 x 254 mm)</option>
+                                    <option value="457x305" data-system="Imperial" data-label='18" x 12" (457 x 305 mm)'>18" x 12" (457 x 305 mm)</option>
+                                    <option value="457x254" data-system="Imperial" data-label='18" x 10" (457 x 254 mm)'>18" x 10" (457 x 254 mm)</option>
+                                    <option value="457x229" data-system="Imperial" data-label='18" x 9" (457 x 229 mm)'>18" x 9" (457 x 229 mm)</option>
+                                    <option value="406x305" data-system="Imperial" data-label='16" x 12" (406 x 305 mm)'>16" x 12" (406 x 305 mm)</option>
+                                    <option value="406x254" data-system="Imperial" data-label='16" x 10" (406 x 254 mm)'>16" x 10" (406 x 254 mm)</option>
+                                    <option value="406x203" data-system="Imperial" data-label='16" x 8" (406 x 203 mm)'>16" x 8" (406 x 203 mm)</option>
+                                    <option value="356x305" data-system="Imperial" data-label='14" x 12" (356 x 305 mm)'>14" x 12" (356 x 305 mm)</option>
+                                    <option value="356x254" data-system="Imperial" data-label='14" x 10" (356 x 254 mm)'>14" x 10" (356 x 254 mm)</option>
+                                    <option value="356x203" data-system="Imperial" data-label='14" x 8" (356 x 203 mm)'>14" x 8" (356 x 203 mm)</option>
+                                    <option value="356x178" data-system="Imperial" data-label='14" x 7" (356 x 178 mm)'>14" x 7" (356 x 178 mm)</option>
+                                    <option value="330x254" data-system="Imperial" data-label='13" x 10" (330 x 254 mm)'>13" x 10" (330 x 254 mm)</option>
+                                    <option value="330x203" data-system="Imperial" data-label='13" x 8" (330 x 203 mm)'>13" x 8" (330 x 203 mm)</option>
+                                    <option value="305x254" data-system="Imperial" data-label='12" x 10" (305 x 254 mm)'>12" x 10" (305 x 254 mm)</option>
+                                    <option value="305x203" data-system="Imperial" data-label='12" x 8" (305 x 203 mm)'>12" x 8" (305 x 203 mm)</option>
+                                    <option value="305x152" data-system="Imperial" data-label='12" x 6" (305 x 152 mm)'>12" x 6" (305 x 152 mm)</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <!-- Exposure / Headlap Mode -->
+                        <div>
+                            <label for="exposureMode" class="block text-sm font-medium text-gray-700 mb-1">Headlap / Exposure Standard</label>
+                            <select id="exposureMode" class="w-full border border-gray-300 rounded-md shadow-sm px-2 py-2 text-sm focus:ring-blue-500 focus:border-blue-500 bg-white">
+                                <option value="moderate" selected>BS 5534 Moderate Exposure (< 56.5 l/m² per spell)</option>
+                                <option value="severe">BS 5534 Severe Exposure (≥ 56.5 l/m² per spell)</option>
+                                <option value="custom">Manual / Pre-Holed Headlap Override</option>
+                            </select>
+                        </div>
+
+                        <!-- Headlap Value Display / Input -->
+                        <div class="input-group pt-1">
+                            <label for="headlap" class="block text-sm font-medium text-gray-700">
+                                Headlap
+                                <span id="headlapModeBadge" class="ml-1 text-xs font-semibold text-blue-600">(Auto BS 5534)</span>
+                            </label>
+                            <input type="number" id="headlap" class="w-24 border border-gray-300 rounded-md shadow-sm text-right px-2 py-1 bg-gray-100 cursor-not-allowed font-semibold" value="0" min="40" max="250" readonly>
+                            <span class="ml-2 text-gray-500">mm</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Panel: Results -->
+            <div id="resultsPanel" class="space-y-6 hidden">
+                <section class="bg-gray-50 p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h2 class="text-2xl font-bold text-gray-700 mb-4">Calculated Quantities</h2>
+                    
+                    <!-- Pitch Caution Banner -->
+                    <div id="pitchWarningBanner" class="hidden mb-6 p-4 rounded-lg bg-amber-50 border-l-4 border-amber-500 flex items-start space-x-3 text-amber-800">
+                        <svg class="w-6 h-6 flex-shrink-0 text-amber-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                        <div>
+                            <h3 class="font-bold text-amber-900 text-sm uppercase tracking-wide">Pitch & Design Caution</h3>
+                            <p id="pitchWarningText" class="text-sm mt-1 leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <div id="resultsContent" class="space-y-6">
+                        <!-- Results will be injected here by JavaScript -->
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Footer with Export & Email Buttons -->
+        <footer class="mt-8 pt-6 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p class="text-sm text-gray-500 text-center md:text-left mb-2 md:mb-0">
+                Calculations are for estimation purposes only. Always verify quantities with a professional.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button id="exportBtn" class="px-6 py-3 bg-blue-600 text-white font-bold rounded-lg shadow-lg hover:bg-blue-700 transition-colors transform hover:scale-105 hidden">
+                    Export to PDF
+                </button>
+                <button id="sendEmailBtn" class="px-6 py-3 bg-green-600 text-white font-bold rounded-lg shadow-lg hover:bg-green-700 transition-colors transform hover:scale-105 hidden">
+                    Send Report Email
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const { jsPDF } = window.jspdf;
+
+        // Get elements
+        const inputs = document.querySelectorAll('input, select');
+        const slateSizeSelect = document.getElementById('slateSize');
+        const exposureModeSelect = document.getElementById('exposureMode');
+        const headlapInput = document.getElementById('headlap');
+        const headlapModeBadge = document.getElementById('headlapModeBadge');
+        const custEmailInput = document.getElementById('custEmail');
+        const emailOptContainer = document.getElementById('emailOptContainer');
+        const resultsPanel = document.getElementById('resultsPanel');
+        const resultsContent = document.getElementById('resultsContent');
+        const exportBtn = document.getElementById('exportBtn');
+        const sendEmailBtn = document.getElementById('sendEmailBtn');
+        const pitchWarningBanner = document.getElementById('pitchWarningBanner');
+        const pitchWarningText = document.getElementById('pitchWarningText');
+
+        // Toggle customer email option visibility
+        custEmailInput.addEventListener('input', () => {
+            if (custEmailInput.value.trim().length > 0) {
+                emailOptContainer.classList.remove('hidden');
+            } else {
+                emailOptContainer.classList.add('hidden');
+            }
+        });
+
+        // BS 5534 Minimum Recommended Headlap & Minimum Pitch Evaluation
+        const getBS5534Specs = (pitch, length, width, mode) => {
+            let minPitch = 30;
+            if (length >= 500 && width >= 300) {
+                minPitch = 20;
+            } else if (length >= 500) {
+                minPitch = mode === 'severe' ? 25 : 22.5;
+            } else if (length >= 450 && width >= 250) {
+                minPitch = mode === 'severe' ? 27.5 : 25;
+            } else if (length >= 450) {
+                minPitch = mode === 'severe' ? 30 : 27.5;
+            } else {
+                minPitch = 30;
+            }
+
+            let recommendedHeadlap = 100;
+            if (mode === 'moderate') {
+                if (pitch >= 85) recommendedHeadlap = 50;
+                else if (pitch >= 45) recommendedHeadlap = 55;
+                else if (pitch >= 40) recommendedHeadlap = 60;
+                else if (pitch >= 35) recommendedHeadlap = 70;
+                else if (pitch >= 30) recommendedHeadlap = 80;
+                else if (pitch >= 27.5) recommendedHeadlap = 85;
+                else if (pitch >= 25) recommendedHeadlap = 95;
+                else if (pitch >= 22.5) recommendedHeadlap = 105;
+                else recommendedHeadlap = 115;
+
+                if (length < 450) {
+                    if (pitch >= 45 && pitch < 85) recommendedHeadlap = Math.max(recommendedHeadlap, 65);
+                    else if (pitch >= 30 && pitch < 35) recommendedHeadlap = Math.max(recommendedHeadlap, 85);
+                }
+            } else if (mode === 'severe') {
+                if (pitch >= 85) recommendedHeadlap = 65;
+                else if (pitch >= 45) recommendedHeadlap = 70;
+                else if (pitch >= 40) recommendedHeadlap = 80;
+                else if (pitch >= 35) recommendedHeadlap = 85;
+                else if (pitch >= 30) recommendedHeadlap = 100;
+                else if (pitch >= 27.5) recommendedHeadlap = 110;
+                else if (pitch >= 25) recommendedHeadlap = 120;
+                else if (pitch >= 22.5) recommendedHeadlap = 130;
+                else recommendedHeadlap = 150;
+            }
+
+            return { minPitch, recommendedHeadlap };
+        };
+
+        // Update Headlap field state and value
+        const updateHeadlapState = () => {
+            const mode = exposureModeSelect.value;
+            const slateSizeVal = slateSizeSelect.value;
+            const pitch = parseFloat(document.getElementById('roofPitch').value) || 30;
+
+            if (mode === 'custom') {
+                headlapInput.readOnly = false;
+                headlapInput.classList.remove('bg-gray-100', 'cursor-not-allowed');
+                headlapInput.classList.add('bg-white', 'focus:ring-blue-500', 'focus:border-blue-500');
+                headlapModeBadge.textContent = '(Manual Override)';
+                headlapModeBadge.className = 'ml-1 text-xs font-semibold text-amber-600';
+                if (!headlapInput.value || parseFloat(headlapInput.value) === 0) {
+                    headlapInput.value = 100;
+                }
+            } else {
+                headlapInput.readOnly = true;
+                headlapInput.classList.add('bg-gray-100', 'cursor-not-allowed');
+                headlapInput.classList.remove('bg-white', 'focus:ring-blue-500', 'focus:border-blue-500');
+                headlapModeBadge.textContent = mode === 'moderate' ? '(BS 5534 Moderate)' : '(BS 5534 Severe)';
+                headlapModeBadge.className = 'ml-1 text-xs font-semibold text-blue-600';
+
+                if (slateSizeVal) {
+                    const [slateLength, slateWidth] = slateSizeVal.split('x').map(Number);
+                    const specs = getBS5534Specs(pitch, slateLength, slateWidth, mode);
+                    headlapInput.value = specs.recommendedHeadlap;
+                }
+            }
+        };
+
+        // Pitch Check Validation Logic
+        const checkPitchLimit = (pitch, slateLength, slateWidth, mode) => {
+            if (pitch < 20) {
+                return `CAUTION: At ${pitch}°, the roof pitch is below the 20° absolute minimum threshold for natural slate under BS 5534. Please re-evaluate design parameters.`;
+            }
+
+            const effectiveMode = mode === 'custom' ? 'moderate' : mode;
+            const { minPitch } = getBS5534Specs(pitch, slateLength, slateWidth, effectiveMode);
+
+            if (pitch < minPitch) {
+                return `CAUTION: Check design carefully! The proposed roof pitch of ${pitch}° is below the recommended BS 5534 minimum threshold of ${minPitch}° for this slate size (${slateLength} x ${slateWidth} mm) under ${effectiveMode} exposure.`;
+            }
+
+            return null;
+        };
+
+        // Function to create and append a result item
+        const createResultItem = (label, value, unit) => {
+            const resultDiv = document.createElement('div');
+            resultDiv.className = 'flex justify-between items-center p-3 bg-white rounded-lg shadow-sm';
+
+            let displayValue;
+            if ((unit === 'Nr' && label !== 'Slates per m²') || unit === 'Kg' || label === 'Roof Batten 50 x 25 mm') {
+                displayValue = Math.ceil(value);
+            } else {
+                displayValue = value.toFixed(2);
+            }
+
+            resultDiv.innerHTML = `
+                <span class="font-medium text-gray-600">${label}</span>
+                <span class="text-right text-gray-800 font-semibold">${displayValue}</span>
+                <span class="ml-2 text-gray-500 text-sm">${unit}</span>
+            `;
+            return resultDiv;
+        };
+
+        // Function to create and append a group title
+        const createGroupTitle = (title) => {
+            const h3 = document.createElement('h3');
+            h3.className = 'text-lg font-semibold text-gray-700 mb-2 mt-4';
+            h3.textContent = title;
+            return h3;
+        };
+
+        // Central calculation function that returns all data as an object
+        const calculateData = () => {
+            updateHeadlapState();
+
+            // Get optional project and customer values
+            const projName = document.getElementById('projName').value.trim();
+            const projStreet = document.getElementById('projStreet').value.trim();
+            const projTown = document.getElementById('projTown').value.trim();
+            const projCounty = document.getElementById('projCounty').value.trim();
+            const projPostcode = document.getElementById('projPostcode').value.trim();
+            const custName = document.getElementById('custName').value.trim();
+            const custAddress = document.getElementById('custAddress').value.trim();
+            const custEmail = custEmailInput.value.trim();
+            const custPhone = document.getElementById('custPhone').value.trim();
+            
+            const sendToCustRadio = document.querySelector('input[name="sendToCust"]:checked');
+            const shouldCopyCust = custEmail && sendToCustRadio && sendToCustRadio.value === 'yes';
+
+            // Get technical input values
+            const pitch = parseFloat(document.getElementById('roofPitch').value) || 0;
+            const mainArea = parseFloat(document.getElementById('mainArea').value) || 0;
+            const ridge = parseFloat(document.getElementById('ridge').value) || 0;
+            const valley = parseFloat(document.getElementById('valley').value) || 0;
+            const eave = parseFloat(document.getElementById('eave').value) || 0;
+            const sideAbutment = parseFloat(document.getElementById('sideAbutment').value) || 0;
+            const verge = parseFloat(document.getElementById('verge').value) || 0;
+            const hip = parseFloat(document.getElementById('hip').value) || 0;
+            const topAbutment = parseFloat(document.getElementById('topAbutment').value) || 0;
+            
+            // Parse slate dimensions from dropdown
+            const slateSizeVal = slateSizeSelect.value;
+            if (!slateSizeVal) {
+                return { essentialInputsFilled: false };
+            }
+
+            const selectedOption = slateSizeSelect.options[slateSizeSelect.selectedIndex];
+            const slateSystem = selectedOption.dataset.system || 'Metric';
+            const slateLabel = selectedOption.dataset.label || slateSizeVal;
+            
+            const [slateLength, slateWidth] = slateSizeVal.split('x').map(Number);
+            const headlap = parseFloat(headlapInput.value) || 0;
+            const exposureMode = exposureModeSelect.value;
+
+            // Gauge & Holing Gauge calculations
+            const gauge = (slateLength - headlap) / 2;
+            const clearance = 10; // 10 mm clearance margin
+            const holingGauge = gauge + headlap + clearance;
+            const battenPerSqM = gauge > 0 ? 1000 / gauge : 0;
+            const roofBattenMeters = (mainArea * battenPerSqM) * 1.10; // 10% wastage
+
+            // Slate & half and Eave calculations
+            const slatesPerSqM = gauge > 0 ? (1000 / gauge) * (1000 / slateWidth) : 0;
+            const totalSlates = slatesPerSqM * mainArea;
+            const slateHalfVerge = gauge > 0 ? (verge / gauge) * (1000 / 2) : 0;
+            const slateHalfValley = gauge > 0 ? (valley / gauge) * 1000 : 0;
+            const slateHalfHip = gauge > 0 ? (hip / gauge) * 1000 : 0;
+            const slateHalfSideAbutment = gauge > 0 ? (sideAbutment / gauge) * (1000 / 2) : 0;
+            const eavesQuantity = eave * (1000 / slateWidth);
+            
+            // Calculate total slate-and-a-half pieces to be deducted from the main slate count
+            const slateAndHalfDeduction = slateHalfVerge + slateHalfValley + slateHalfHip + slateHalfSideAbutment;
+            const finalSlates = Math.max(0, totalSlates - slateAndHalfDeduction);
+
+            // Fixings and ancillary material calculations
+            const totalSlatePieces = finalSlates + slateHalfVerge + slateHalfValley + slateHalfHip + slateHalfSideAbutment + eavesQuantity;
+            const nailsQuantity = totalSlatePieces * 2;
+            const galvanisedNails = roofBattenMeters / 0.6 / 210;
+            const roofingFelt = mainArea * 1.15;
+            const overFasciaVents = eave;
+            const uniRidgeHipVentsKits = (ridge + hip) / 6;
+            const dryVergeUnits = verge / 3;
+            const dryGrpValleys = valley / 3;
+            const aluminiumSoakers = sideAbutment / 3;
+            const dryRidgeCapUnits = ridge / 3;
+            const dryHipCapUnits = hip / 3;
+            const concreteHip = hip / 0.45;
+
+            // Run Pitch Warning Check
+            const warningMsg = checkPitchLimit(pitch, slateLength, slateWidth, exposureMode);
+
+            return {
+                essentialInputsFilled: slateLength > 0 && slateWidth > 0 && headlap > 0 && gauge > 0 && mainArea > 0,
+                pitchWarning: warningMsg,
+                slateMeta: {
+                    system: slateSystem,
+                    label: slateLabel,
+                    exposureMode: exposureMode === 'moderate' ? 'BS 5534 Moderate' : (exposureMode === 'severe' ? 'BS 5534 Severe' : 'Manual Override')
+                },
+                metaData: {
+                    projName, projStreet, projTown, projCounty, projPostcode,
+                    custName, custAddress, custEmail, custPhone, shouldCopyCust
+                },
+                keyMetrics: {
+                    'Gauge': { value: gauge, unit: 'mm' },
+                    'Slates per m²': { value: slatesPerSqM, unit: 'Nr' },
+                    'Lin m of Batten per m²': { value: battenPerSqM, unit: 'm' },
+                    'Holing Gauge': { value: holingGauge, unit: 'mm' },
+                },
+                slatesAndFittings: {
+                    'Slates': { value: finalSlates, unit: 'Nr' },
+                    'Slate & half (Verge)': { value: slateHalfVerge, unit: 'Nr' },
+                    'Slate & half (Valley)': { value: slateHalfValley, unit: 'Nr' },
+                    'Slate & half (Hip)': { value: slateHalfHip, unit: 'Nr' },
+                    'Slate & half (Side abutment)': { value: slateHalfSideAbutment, unit: 'Nr' },
+                    'Eaves': { value: eavesQuantity, unit: 'Nr' },
+                    '450 mm Concrete Hip': { value: concreteHip, unit: 'Nr' },
+                },
+                fixings: {
+                    '32 mm Copper Clout Nails': { value: nailsQuantity, unit: 'Nr' },
+                    '65 mm Galvanised R.W. Nails': { value: galvanisedNails, unit: 'Kg' },
+                },
+                ancillaryMaterials: {
+                    'Roofing Felt': { value: roofingFelt, unit: 'm²' },
+                    'Roof Batten 50 x 25 mm': { value: roofBattenMeters, unit: 'm' },
+                    '1 m Over Fascia Vents': { value: overFasciaVents, unit: 'Nr' },
+                    '6 m Uni Ridge/Hip Vents Kits': { value: uniRidgeHipVentsKits, unit: 'Nr' },
+                    '3 m Dry Verge Units': { value: dryVergeUnits, unit: 'Nr' },
+                    '3 m GRP/Aluminium Valleys': { value: dryGrpValleys, unit: 'Nr' },
+                    '3 m Aluminium Soakers': { value: aluminiumSoakers, unit: 'Nr' },
+                    '3 m Dry Ridge Cap Units': { value: dryRidgeCapUnits, unit: 'Nr' },
+                    '3 m Dry Hip Cap Units': { value: dryHipCapUnits, unit: 'Nr' },
+                },
+                inputData: {
+                    'Roof Dimensions': {
+                        'Roof Pitch': { value: pitch, unit: '°' },
+                        'Main Area': { value: mainArea, unit: 'm²' },
+                        'Ridge': { value: ridge, unit: 'm' },
+                        'Valley': { value: valley, unit: 'm' },
+                        'Eave': { value: eave, unit: 'm' },
+                        'Side Abutment': { value: sideAbutment, unit: 'm' },
+                        'Verge': { value: verge, unit: 'm' },
+                        'Hip': { value: hip, unit: 'm' },
+                        'Top Abutment': { value: topAbutment, unit: 'm' },
+                    },
+                    'Natural Slates': {
+                        'Format': { value: slateLabel, unit: slateSystem, isText: true },
+                        'Exposure / Mode': { value: exposureMode === 'moderate' ? 'BS 5534 Moderate' : (exposureMode === 'severe' ? 'BS 5534 Severe' : 'Manual Override'), unit: '-', isText: true },
+                        'Length': { value: slateLength, unit: 'mm' },
+                        'Width': { value: slateWidth, unit: 'mm' },
+                        'Headlap': { value: headlap, unit: 'mm' },
+                    }
+                }
+            };
+        };
+
+        const calculate = () => {
+            const data = calculateData();
+
+            if (!data.essentialInputsFilled) {
+                resultsPanel.classList.add('hidden');
+                exportBtn.classList.add('hidden');
+                sendEmailBtn.classList.add('hidden');
+                return;
+            }
+
+            resultsPanel.classList.remove('hidden');
+            exportBtn.classList.remove('hidden');
+            sendEmailBtn.classList.remove('hidden');
+
+            // Render pitch caution banner if applicable
+            if (data.pitchWarning) {
+                pitchWarningText.textContent = data.pitchWarning;
+                pitchWarningBanner.classList.remove('hidden');
+            } else {
+                pitchWarningBanner.classList.add('hidden');
+            }
+
+            // Clear previous results
+            resultsContent.innerHTML = '';
+
+            // Display results in grouped format
+            const renderGroup = (title, groupData) => {
+                const groupContainer = document.createElement('div');
+                groupContainer.classList.add('space-y-2');
+                const titleElement = createGroupTitle(title);
+                groupContainer.appendChild(titleElement);
+                for (const [label, item] of Object.entries(groupData)) {
+                    groupContainer.appendChild(createResultItem(label, item.value, item.unit));
+                }
+                resultsContent.appendChild(groupContainer);
+            };
+
+            // Main Metrics section first
+            const keyMetricsContainer = document.createElement('div');
+            keyMetricsContainer.classList.add('grid', 'grid-cols-2', 'gap-4', 'mt-4');
+            for (const [label, item] of Object.entries(data.keyMetrics)) {
+                keyMetricsContainer.appendChild(createResultItem(label, item.value, item.unit));
+            }
+            resultsContent.appendChild(createGroupTitle("Key Metrics"));
+            resultsContent.appendChild(keyMetricsContainer);
+
+            // Render other groups
+            renderGroup('Slates & Fittings', data.slatesAndFittings);
+            renderGroup('Fixings', data.fixings);
+            renderGroup('Ancillary Materials', data.ancillaryMaterials);
+        };
+
+        // Function to export results to a PDF
+        const exportToPdf = () => {
+            const doc = new window.jspdf.jsPDF();
+            const data = calculateData();
+
+            doc.setFontSize(20);
+            doc.text("Natural Slate Roofing Calculator", 10, 22);
+            doc.setFontSize(11);
+            doc.text(`Date: ${new Date().toLocaleDateString()}`, 10, 30);
+            doc.text('Disclaimer: This is an estimation. Verify quantities before ordering.', 10, 37);
+
+            let finalY = 46;
+
+            const meta = data.metaData;
+            const projectAddress = [meta.projStreet, meta.projTown, meta.projCounty, meta.projPostcode].filter(Boolean).join(', ');
+            
+            const metaRows = [];
+            if (meta.projName) metaRows.push(['Project Reference', meta.projName]);
+            if (projectAddress) metaRows.push(['Project Site Location', projectAddress]);
+            if (meta.custName) metaRows.push(['Customer Name', meta.custName]);
+            if (meta.custAddress) metaRows.push(['Customer Address', meta.custAddress]);
+            if (meta.custEmail) metaRows.push(['Customer Email', meta.custEmail]);
+            if (meta.custPhone) metaRows.push(['Customer Tel/Mobile', meta.custPhone]);
+
+            if (metaRows.length > 0) {
+                doc.setFontSize(13);
+                doc.text('Project & Customer Details', 10, finalY);
+                finalY += 5;
+                doc.autoTable({
+                    startY: finalY,
+                    head: [['Field', 'Details']],
+                    body: metaRows,
+                    theme: 'plain',
+                    headStyles: { fillColor: '#e5e7eb', textColor: '#111827' }
+                });
+                finalY = doc.autoTable.previous.finalY + 10;
+            }
+
+            if (data.pitchWarning) {
+                doc.setTextColor(180, 83, 9);
+                doc.setFontSize(10);
+                doc.text(data.pitchWarning, 10, finalY, { maxWidth: 190 });
+                doc.setTextColor(0, 0, 0);
+                finalY += 15;
+            }
+
+            const addTable = (title, tableData) => {
+                doc.setFontSize(13);
+                doc.text(title, 10, finalY);
+                finalY += 5;
+                doc.autoTable({
+                    startY: finalY,
+                    head: [['Item', 'Quantity / Value', 'Unit']],
+                    body: tableData,
+                    theme: 'striped',
+                    headStyles: { fillColor: '#2563eb' }
+                });
+                finalY = doc.autoTable.previous.finalY + 10;
+            };
+
+            // Page 1: Inputs ONLY (Roof Dimensions & Slate Specifications)
+            const roofDimensionsBody = Object.entries(data.inputData['Roof Dimensions']).map(([label, item]) => {
+                return [label, item.value.toFixed(2), item.unit];
+            });
+            addTable('Roof Dimensions', roofDimensionsBody);
+            
+            const slateSizeBody = Object.entries(data.inputData['Natural Slates']).map(([label, item]) => {
+                return [label, item.isText ? item.value : item.value.toFixed(2), item.unit];
+            });
+            addTable('Slate Specification & Headlap', slateSizeBody);
+
+            // Page 2: Key Metrics & Calculated Quantities ONLY
+            doc.addPage();
+            finalY = 20;
+
+            const keyMetricsBody = Object.entries(data.keyMetrics).map(([label, item]) => {
+                return [label, item.value.toFixed(2), item.unit];
+            });
+            addTable('Key Metrics', keyMetricsBody);
+
+            const slatesAndFittingsBody = Object.entries(data.slatesAndFittings).map(([label, item]) => {
+                return [label, Math.ceil(item.value), item.unit];
+            });
+            addTable('Slates & Fittings', slatesAndFittingsBody);
+
+            const fixingsBody = Object.entries(data.fixings).map(([label, item]) => {
+                return [label, Math.ceil(item.value), item.unit];
+            });
+            addTable('Fixings', fixingsBody);
+
+            const ancillaryMaterialsBody = Object.entries(data.ancillaryMaterials).map(([label, item]) => {
+                let displayValue = (item.unit === 'Nr' || item.unit === 'Kg' || label === 'Roof Batten 50 x 25 mm') ? Math.ceil(item.value) : item.value.toFixed(2);
+                return [label, displayValue, item.unit];
+            });
+            addTable('Ancillary Materials', ancillaryMaterialsBody);
+
+            doc.save('natural-slate-roofing-calculator-report.pdf');
+        };
+
+        // Function to draft email report via Mailto link
+        const sendEmailReport = () => {
+            const data = calculateData();
+            
+            let toRecipient = "";
+            if (data.metaData.shouldCopyCust && data.metaData.custEmail) {
+                toRecipient = data.metaData.custEmail;
+            }
+
+            const subject = encodeURIComponent(`Natural Slate Roofing Calculator Report - ${data.metaData.projName || 'Estimate'}`);
+            
+            let bodyText = `NATURAL SLATE ROOFING CALCULATOR REPORT\n`;
+            bodyText += `Date: ${new Date().toLocaleDateString()}\n\n`;
+
+            if (data.metaData.projName) bodyText += `Project Reference: ${data.metaData.projName}\n`;
+            if (data.metaData.custName) bodyText += `Customer: ${data.metaData.custName}\n`;
+            bodyText += `\nKEY METRICS & QUANTITIES SUMMARY:\n`;
+            bodyText += `- Main Area: ${data.inputData['Roof Dimensions']['Main Area'].value} m²\n`;
+            bodyText += `- Slate Size: ${data.slateMeta.label} (${data.slateMeta.system})\n`;
+            bodyText += `- Headlap: ${data.inputData['Natural Slates']['Headlap'].value} mm (${data.slateMeta.exposureMode})\n`;
+            bodyText += `- Total Main Slates Required: ${Math.ceil(data.slatesAndFittings['Slates'].value)} Nr\n`;
+            bodyText += `- Roof Batten Required: ${Math.ceil(data.ancillaryMaterials['Roof Batten 50 x 25 mm'].value)} m\n\n`;
+            bodyText += `* Note: Please attach the exported PDF report to this email draft prior to sending.`;
+
+            window.location.href = `mailto:${encodeURIComponent(toRecipient)}?subject=${subject}&body=${encodeURIComponent(bodyText)}`;
+        };
+
+        // Event listeners
+        inputs.forEach(input => input.addEventListener('change', calculate));
+        inputs.forEach(input => input.addEventListener('input', calculate));
+        exportBtn.addEventListener('click', exportToPdf);
+        sendEmailBtn.addEventListener('click', sendEmailReport);
+
+        // Initial calculation on page load
+        document.addEventListener('DOMContentLoaded', calculate);
+    </script>
+</body>
+
+</html>
